@@ -90,15 +90,11 @@ export function RoomSettingsDialog({ mode, initial, defaultName = '', currentMem
             <legend className="form-label">방 종류</legend>
             <label className="choice">
               <input type="radio" name="kind" checked={kind === 'lounge'} onChange={() => setKind('lounge')} />
-              <span>
-                휴식방 <span className="form-hint">음악 듣고 채팅하고 게임해요</span>
-              </span>
+              <span>휴식방</span>
             </label>
             <label className="choice">
               <input type="radio" name="kind" checked={kind === 'study'} onChange={() => setKind('study')} />
-              <span>
-                📖 공부방 <span className="form-hint">각자 타이머로 공부하고, 쉴 때만 채팅해요</span>
-              </span>
+              <span>공부방</span>
             </label>
           </fieldset>
         )}
@@ -107,15 +103,11 @@ export function RoomSettingsDialog({ mode, initial, defaultName = '', currentMem
           <legend className="form-label">공개 여부</legend>
           <label className="choice">
             <input type="radio" name="visibility" checked={isPublic} onChange={() => setIsPublic(true)} />
-            <span>
-              공개 <span className="form-hint">로비에 창문으로 보여요</span>
-            </span>
+            <span>공개</span>
           </label>
           <label className="choice">
             <input type="radio" name="visibility" checked={!isPublic} onChange={() => setIsPublic(false)} />
-            <span>
-              비공개 <span className="form-hint">방 코드·초대 링크로만 들어와요</span>
-            </span>
+            <span>비공개</span>
           </label>
         </fieldset>
 
@@ -142,9 +134,7 @@ export function RoomSettingsDialog({ mode, initial, defaultName = '', currentMem
 
         <label className="choice">
           <input type="checkbox" checked={locked} onChange={(e) => setLocked(e.target.checked)} />
-          <span>
-            입장 잠그기 <span className="form-hint">새로 들어올 수 없어요</span>
-          </span>
+          <span>입장 잠그기</span>
         </label>
 
         <label className="form-label" htmlFor="room-max">

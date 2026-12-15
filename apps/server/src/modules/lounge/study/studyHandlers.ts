@@ -61,7 +61,7 @@ export function createStudyHandlers({ io, study, rooms, roomStore, now = Date.no
     async beforeChat(socket, roomId) {
       if ((await roomStore.kind(roomId)) !== 'study') return { consumed: false };
       if (!canChatInStudy(await study.entry(roomId, socket.data.user.userId))) {
-        throw fail('STUDY_QUIET', '공부 중이에요. 쉬기를 누르면 채팅할 수 있어요');
+        throw fail('STUDY_QUIET', '공부 중에는 채팅할 수 없어요');
       }
       return { consumed: false };
     },

@@ -133,7 +133,7 @@ export function Room({
   const act = (task: Promise<unknown>) => task.catch((err: unknown) => tell(errorMessage(err)));
   const study = useMemo(
     () => ({
-      start: (subject: string) => startStudy({ subject }).catch((err: unknown) => tell(errorMessage(err))),
+      start: () => startStudy({}).catch((err: unknown) => tell(errorMessage(err))),
       rest: () => restStudy().catch((err: unknown) => tell(errorMessage(err))),
     }),
     [tell],
@@ -233,7 +233,7 @@ export function Room({
     </>
   );
 
-  const badges = [isStudy && '📖 공부방', !room.isPublic && '비공개', room.hasPassword && '비밀번호'].filter(Boolean);
+  const badges = [isStudy && '공부방', !room.isPublic && '비공개', room.hasPassword && '비밀번호'].filter(Boolean);
 
   const header = (
     <header className="room-header">
@@ -376,7 +376,7 @@ export function Room({
       isHost={isHost}
       placeholder={chatPlaceholder}
       slowMode={roundLive && amPlayer}
-      quiet={isStudy && myDesk?.status === 'studying' ? '공부 중이에요. 쉬기를 누르면 채팅할 수 있어요' : undefined}
+      quiet={isStudy && myDesk?.status === 'studying' ? '공부 중이에요' : undefined}
       onSend={send}
     />
   );

@@ -12,23 +12,6 @@
   box-shadow: var(--pixel-shadow);
 }
 
-.study-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-3);
-}
-
-.study-title {
-  font-family: var(--font-pixel);
-  font-size: 24px;
-}
-
-.study-sub {
-  color: var(--color-text-muted);
-  font-size: var(--text-14);
-}
-
 .study-body {
   display: flex;
   flex: 1;
@@ -63,7 +46,7 @@
 }
 
 .desk.is-on {
-  background: var(--color-surface);
+  background: var(--color-lamp-glow);
 }
 
 .desk.is-me {
@@ -71,32 +54,10 @@
   outline-offset: 2px;
 }
 
-/* 픽셀 스탠드: 머리 칸 + 기둥 칸. 공부 중이면 머리에 불이 켜진다 */
-.desk-lamp {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  height: 36px;
-}
-
-.desk-lamp-head {
-  width: 28px;
-  height: 12px;
-  border: 2px solid var(--color-line);
-  background: var(--color-text-muted);
-}
-
-.desk.is-on .desk-lamp-head {
-  background: var(--color-light);
-  box-shadow:
-    0 8px 0 -2px var(--color-light),
-    0 14px 0 -4px color-mix(in srgb, var(--color-light) 45%, transparent);
-}
-
-.desk-lamp-pole {
-  width: 4px;
-  height: 18px;
-  background: var(--color-line);
+/* 책: 쉬는 중엔 덮인 책, 공부 중엔 펼친 책이 금색으로 빛난다 (BookIcon) */
+.desk-book {
+  width: 48px;
+  height: 40px;
 }
 
 .desk-name {
@@ -119,17 +80,14 @@
 }
 
 .desk-state {
-  max-width: 100%;
-  overflow: hidden;
   color: var(--color-text-muted);
-  font-size: var(--text-12);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-family: var(--font-pixel);
+  font-size: var(--text-16);
 }
 
 .desk.is-on .desk-state {
   color: var(--color-light-ink);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 /* 이 방 순위 */
@@ -190,12 +148,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.study-rank-note {
-  margin-top: auto;
-  color: var(--color-text-muted);
-  font-size: var(--text-12);
-}
-
 /* 내 타이머 */
 .study-controls {
   display: flex;
@@ -208,27 +160,6 @@
 .study-controls .btn {
   min-height: 48px;
   padding: 0 var(--space-6);
-}
-
-.study-mine {
-  font-size: var(--text-16);
-}
-
-.study-mine strong {
-  font-family: var(--font-pixel);
-  font-size: 24px;
-  font-variant-numeric: tabular-nums;
-}
-
-.study-start {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-2);
-}
-
-.study-start .input {
-  width: min(100%, 240px);
 }
 
 /* 좁은 화면: 순위는 책상 아래로 */
