@@ -260,25 +260,27 @@
   box-shadow: inset 0 0 0 1px var(--color-online);
 }
 
-/* 최종 결과: 게임 창 한가운데 카드 하나 (위 3명은 시상대, 4등부터는 순위표) */
+/* 최종 결과: 게임 창 한가운데 카드 하나, 스크롤 없이 한눈에 (위 3명은 시상대, 4등부터는 두 줄 순위표).
+   시상대 높이는 게임 창 높이(cqh)에 맞춰 줄어든다 */
 .game-result {
   display: flex;
   flex: 1;
   align-items: center;
   justify-content: center;
   min-height: 0;
-  padding: var(--space-6) var(--space-4);
+  padding: var(--space-3);
   overflow-y: auto;
+  container-type: size;
 }
 
 .result-card {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-6);
-  width: min(100%, 560px);
+  gap: var(--space-3);
+  width: min(100%, 520px);
   margin: auto;
-  padding: var(--space-8) var(--space-6) var(--space-6);
+  padding: var(--space-4) var(--space-6);
   border: var(--pixel) solid var(--color-line);
   background: var(--color-surface);
   box-shadow: var(--pixel-shadow-lg);
@@ -288,27 +290,20 @@
 .result-head {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-1);
 }
 
 .result-title {
   font-family: var(--font-pixel);
-  font-size: 36px;
+  font-size: 24px;
   line-height: 1.2;
 }
 
-.result-headline {
-  color: var(--color-light-ink);
-  font-family: var(--font-pixel);
-  font-size: var(--text-20);
-}
-
-/* 시상대: 2등 · 1등 · 3등, 바닥선을 맞추고 블록 높이로 등수 */
+/* 시상대: 2등 · 1등 · 3등. 실제 시상대처럼 발판이 틈 없이 붙고, 숫자는 앞면 한가운데, 윗면은 살짝 어두운 뚜껑 */
 .podium {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: var(--space-2);
   width: 100%;
   margin: 0;
   padding: 0;
@@ -321,82 +316,93 @@
   flex: 1;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-1);
-  max-width: 160px;
+  gap: 2px;
+  max-width: 170px;
   min-width: 0;
+}
+
+/* 이웃 발판과 테두리를 겹쳐 하나의 단상처럼 */
+.podium-spot + .podium-spot {
+  margin-left: calc(-1 * var(--pixel));
 }
 
 .podium-name {
   display: flex;
-  flex-direction: column;
   align-items: center;
+  gap: var(--space-1);
   max-width: 100%;
   overflow: hidden;
   font-family: var(--font-pixel);
-  font-size: var(--text-16);
+  font-size: var(--text-14);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .podium-crown {
-  font-size: var(--text-28);
-  line-height: 1.2;
+  font-size: var(--text-16);
+  line-height: 1;
 }
 
 .podium-score {
   color: var(--color-text-muted);
   font-family: var(--font-pixel);
-  font-size: var(--text-14);
+  font-size: var(--text-12);
   font-variant-numeric: tabular-nums;
 }
 
 .podium-block {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
   width: 100%;
-  padding-top: var(--space-3);
+  /* 맨 위 뚜껑: 같은 색을 살짝 어둡게 (흐림 없이 딱 끊어서) */
+  box-shadow: inset 0 8px 0 color-mix(in srgb, var(--color-line) 14%, transparent);
   border: var(--pixel) solid var(--color-line);
   border-bottom: 0;
   color: var(--color-text);
   font-family: var(--font-pixel);
+  /* 숫자는 발판 높이에 비례: 1은 48px, 2는 36px, 3은 24px (픽셀 글꼴이 또렷한 12의 배수) */
   font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
 }
 
 .podium-spot.is-rank-1 .podium-block {
-  height: 120px;
-  background: var(--color-light);
+  font-size: 48px;
+  height: clamp(72px, 26cqh, 150px);
+  background: var(--color-medal-gold);
 }
 
 .podium-spot.is-rank-2 .podium-block {
-  height: 84px;
-  background: var(--color-sofa);
+  font-size: 36px;
+  height: clamp(54px, 18cqh, 104px);
+  background: var(--color-silver);
 }
 
 .podium-spot.is-rank-3 .podium-block {
-  height: 60px;
-  background: var(--color-cool-fill);
+  height: clamp(40px, 11cqh, 64px);
+  background: var(--color-bronze);
 }
 
 .podium-spot.is-me .podium-name {
   color: var(--color-light-ink);
 }
 
-/* 4등부터 */
+/* 4등부터: 두 줄로 나눠 짧게 */
 .ranking {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1) var(--space-2);
   width: 100%;
 }
 
 .ranking-item {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-2) var(--space-4);
+  gap: var(--space-2);
+  padding: 2px var(--space-2);
   background: var(--color-surface-2);
-  font-size: var(--text-16);
+  font-size: var(--text-14);
   text-align: left;
 }
 
@@ -423,7 +429,7 @@
 }
 
 .result-mine {
-  font-size: var(--text-16);
+  font-size: var(--text-14);
 }
 
 .result-mine strong {
@@ -433,13 +439,13 @@
 
 .result-wait {
   color: var(--color-text-muted);
-  font-size: var(--text-16);
+  font-size: var(--text-14);
 }
 
 .result-card .game-actions .btn {
-  min-height: 52px;
-  padding: 0 var(--space-8);
-  font-size: var(--text-16);
+  min-height: 44px;
+  padding: 0 var(--space-6);
+  font-size: var(--text-14);
 }
 
 /* 휴대폰: 높이가 정해져 있지 않으니 너비에 맞춘다 */
@@ -466,24 +472,24 @@
   font-size: var(--text-16);
 }
 
-.room.is-mobile .result-card {
-  padding: var(--space-6) var(--space-3) var(--space-4);
+.room.is-mobile .game-result {
+  container-type: normal;
 }
 
-.room.is-mobile .result-title {
-  font-size: 24px;
+.room.is-mobile .result-card {
+  padding: var(--space-4) var(--space-3);
 }
 
 .room.is-mobile .podium-spot.is-rank-1 .podium-block {
-  height: 88px;
+  height: 100px;
 }
 
 .room.is-mobile .podium-spot.is-rank-2 .podium-block {
-  height: 64px;
+  height: 72px;
 }
 
 .room.is-mobile .podium-spot.is-rank-3 .podium-block {
-  height: 44px;
+  height: 48px;
 }
 
 /* 제시어 주제 고르기 (방장) */

@@ -33,6 +33,7 @@
 | `--color-danger` | `#B0322A` | 잠금, 강퇴, 오류 |
 | `--color-warn` | `#8A5A00` | 곧 마감 (플래너) |
 | `--color-line` | `#3D2C4E` | 픽셀 테두리와 그림자 색 |
+| `--color-medal-gold` / `--color-silver` / `--color-bronze` | `#FFD54F` / `#C9CDD8` / `#D4914A` | 캐치마인드 결과 시상대 1·2·3 발판 (금·은·동, 2026-12-16). 사람이 없는 발판도 같은 색 |
 | `--color-lamp` / `--color-lamp-glow` | `#FFD54A` / `#FFF3C2` | 공부방 펼친 책의 금색 불빛 / 공부 중인 책상 바탕 (분홍은 바탕과 잘 구분되지 않아 노란빛, 2026-12-16) |
 
 ### 글꼴

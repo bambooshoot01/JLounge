@@ -56,6 +56,8 @@ export function GameLobby({ view, meId, isHost, nicknameOf, rules, description, 
 
 /** 시상대 칸 순서: 2등 · 1등 · 3등 (가운데가 가장 높다) */
 const PODIUM_ORDER = [1, 0, 2];
+/** 발판 자리 번호 (2·1·3). 사람이 없는 발판도 이 번호로 비워 둔다 */
+const STEP_NUMBER = [2, 1, 3];
 
 /** 판이 끝났을 때 게임 창 한가운데에 띄우는 최종 결과: 위 3명은 시상대, 나머지는 순위표 */
 function ResultCard({
@@ -67,18 +69,11 @@ function ResultCard({
   onQuit,
 }: Pick<Props, 'view' | 'meId' | 'isHost' | 'nicknameOf' | 'onStart' | 'onQuit'>) {
   const ranking = view.ranking ?? [];
-  const winners = ranking.filter((r) => r.rank === 1);
   const mine = ranking.find((r) => r.userId === meId);
-  const podium = PODIUM_ORDER.map((i) => ranking[i]).filter((r): r is RankEntry => r !== undefined);
+  // 올림픽 시상대처럼 발판 셋은 늘 나란히 (2명이면 3번 발판은 비어 있다)
+  const podium = PODIUM_ORDER.map((i, slot) => ({ entry: ranking[i], step: STEP_NUMBER[slot]! }));
   const rest = ranking.slice(3);
   const name = (r: RankEntry) => (r.userId === meId ? `${nicknameOf(r.userId)} (나)` : nicknameOf(r.userId));
-
-  const headline =
-    winners.length === 0
-      ? '게임이 끝났어요'
-      : winners.length > 1
-        ? `공동 1등! ${winners.map((w) => `${nicknameOf(w.userId)}님`).join(', ')}`
-        : `1등은 ${nicknameOf(winners[0]!.userId)}님!`;
 
   return (
     <div className="game-result">
@@ -87,29 +82,33 @@ function ResultCard({
           <h2 id="result-title" className="result-title">
             최종 결과
           </h2>
-          <p className="result-headline" aria-live="polite">
-            {headline}
-          </p>
         </header>
 
         <ol className="podium" aria-label="1등부터 3등">
-          {podium.map((r) => (
-            <li
-              key={r.userId}
-              className={`podium-spot is-rank-${Math.min(r.rank, 3)}${r.userId === meId ? ' is-me' : ''}`}
-            >
-              <span className="podium-name">
-                {r.rank === 1 && (
-                  <span className="podium-crown" aria-hidden="true">
-                    👑
-                  </span>
-                )}
-                {name(r)}
-              </span>
-              <span className="podium-score">{r.score}점</span>
-              <span className="podium-block">{r.rank}등</span>
-            </li>
-          ))}
+          {podium.map(({ entry: r, step }) => {
+            // 같은 점수면 같은 등수라 발판 높이·숫자는 실제 등수를 따른다 (공동 1등이면 1 발판이 둘)
+            const rank = r ? Math.min(r.rank, 3) : step;
+            return (
+              <li
+                key={step}
+                className={`podium-spot is-rank-${rank}${r ? '' : ' is-empty'}${r?.userId === meId ? ' is-me' : ''}`}
+                aria-label={r ? `${rank}등 ${nicknameOf(r.userId)} ${r.score}점` : `${step}등 없음`}
+              >
+                <span className="podium-name">
+                  {r?.rank === 1 && (
+                    <span className="podium-crown" aria-hidden="true">
+                      👑
+                    </span>
+                  )}
+                  {r ? name(r) : ' '}
+                </span>
+                <span className="podium-score">{r ? `${r.score}점` : ' '}</span>
+                <span className="podium-block" aria-hidden="true">
+                  {rank}
+                </span>
+              </li>
+            );
+          })}
         </ol>
 
         {rest.length > 0 && (

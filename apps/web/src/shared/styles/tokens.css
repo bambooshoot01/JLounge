@@ -28,6 +28,10 @@
   --color-cool-fill: #a9d8f5;
   /* 금색 (메인 문 손잡이 같은 작은 장식에만) */
   --color-gold: #f2c14e;
+  /* 캐치마인드 결과 시상대 발판 금·은·동 */
+  --color-medal-gold: #ffd54f;
+  --color-silver: #c9cdd8;
+  --color-bronze: #d4914a;
   /* 공부방 스탠드 불빛 (노란 전구) / 불빛이 닿은 책상 바탕 */
   --color-lamp: #ffd54a;
   --color-lamp-glow: #fff3c2;
