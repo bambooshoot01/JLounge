@@ -16,7 +16,7 @@ Cloud Computing Course Team Project — 전북대학교 휴식 라운지
 준비물: Git, Node 24, Docker Desktop (켜 두기).
 
 ```bash
-git clone https://github.com/hyraxbyerax/JLounge.git
+git clone https://github.com/bambooshoot01/JLounge.git
 cd JLounge
 npm install                   # 설정 파일 .env 도 이때 자동으로 만들어진다 (.env.example 의 내 컴퓨터용 기본값)
 docker compose up -d          # Valkey(Redis) + PostgreSQL
