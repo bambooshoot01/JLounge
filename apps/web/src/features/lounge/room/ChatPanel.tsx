@@ -12,12 +12,14 @@ type Props = {
   placeholder?: string;
   /** 캐치마인드 라운드 진행 중: 채팅을 보내면 3초 동안 다음 채팅을 못 보낸다 (정답 연타·도배 방지) */
   slowMode?: boolean;
+  /** 공부방에서 공부 중일 때: 채팅(명령어 제외)을 보낼 수 없는 이유. 입력창 안내로 보여준다 */
+  quiet?: string;
   onSend: (text: string) => void;
 };
 
 const timeFormat = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit' });
 
-export function ChatPanel({ messages, meId, isHost, placeholder, slowMode = false, onSend }: Props) {
+export function ChatPanel({ messages, meId, isHost, placeholder, slowMode = false, quiet, onSend }: Props) {
   const [text, setText] = useState('');
   const [active, setActive] = useState(0);
   const listRef = useRef<HTMLOListElement>(null);
@@ -94,7 +96,7 @@ export function ChatPanel({ messages, meId, isHost, placeholder, slowMode = fals
     e.preventDefault();
     if (!text.trim()) return;
     const isChat = countsAsChat(text);
-    if (isChat && coolingDown) return;
+    if (isChat && (coolingDown || quiet)) return;
     onSend(text);
     setText('');
     if (isChat) {
@@ -104,11 +106,11 @@ export function ChatPanel({ messages, meId, isHost, placeholder, slowMode = fals
     }
   }
 
-  const blocked = coolingDown && countsAsChat(text);
+  const blocked = (coolingDown || Boolean(quiet)) && countsAsChat(text);
 
   // 이모지는 두 번 눌러야 하나만 바로 보낸다 (입력 중인 글과 섞지 않는다). 캐치마인드 중엔 3초 제한도 적용
   function sendEmoji(emoji: string) {
-    if (coolingDown) return;
+    if (coolingDown || quiet) return;
     onSend(emoji);
     setEmojiOpen(false);
     const t = Date.now();
@@ -139,7 +141,7 @@ export function ChatPanel({ messages, meId, isHost, placeholder, slowMode = fals
                 type="button"
                 className="emoji-btn"
                 aria-label={`${label} 이모지 보내기`}
-                aria-disabled={coolingDown}
+                aria-disabled={coolingDown || Boolean(quiet)}
                 title={`${label} — 두 번 눌러서 보내요`}
                 onDoubleClick={() => sendEmoji(emoji)}
                 onKeyDown={(e) => {
@@ -192,7 +194,7 @@ export function ChatPanel({ messages, meId, isHost, placeholder, slowMode = fals
         <input
           id="chat-input"
           className="input"
-          placeholder={placeholder ?? (isHost ? '메시지 입력 ( / 로 명령어)' : '메시지 입력')}
+          placeholder={quiet ?? placeholder ?? (isHost ? '메시지 입력 ( / 로 명령어)' : '메시지 입력')}
           autoComplete="off"
           maxLength={CHAT_MAX}
           value={text}

@@ -15,6 +15,8 @@ import type {
   RoomView,
   ServerChatMessage,
   Stroke,
+  StudyEntry,
+  StudyStartInput,
   UserBrief,
   WordTopic,
 } from '@lounge/shared';
@@ -34,6 +36,8 @@ export type RoomSession = {
   music: MusicState;
   /** 열려 있는 게임 (없으면 null) */
   game: GameSnapshot | null;
+  /** 공부방 책상들 (휴식방이면 빈 목록) */
+  study: StudyEntry[];
   messages: ServerChatMessage[];
   /** 받은 채팅 중 마지막 번호 (다시 연결할 때 이 다음부터 받는다) */
   lastSeq: number;
@@ -71,7 +75,15 @@ export function useLounge(): State {
 }
 
 function startSession(joined: RoomJoined): RoomSession {
-  const session = { view: joined.room, music: joined.music, game: joined.game, messages: [], lastSeq: 0 };
+  const session = {
+    view: joined.room,
+    music: joined.music,
+    game: joined.game,
+    // 배포 중 잠깐 옛 서버에 붙으면 공부방 정보가 없을 수 있다
+    study: joined.study ?? [],
+    messages: [],
+    lastSeq: 0,
+  };
   set({ session, exitReason: null });
   appendMessages(joined.messages);
   return state.session!;
@@ -127,6 +139,9 @@ async function wire() {
   socket.on('game:strokes', ({ roomId, strokes }) =>
     updateGame(roomId, (game) => (game ? { ...game, strokes } : game)),
   );
+  socket.on('study:state', ({ roomId, entries }) => {
+    if (state.session?.view.id === roomId) set({ session: { ...state.session, study: entries } });
+  });
   socket.on('room:kicked', ({ roomId }) => {
     if (state.session?.view.id === roomId) set({ session: null, exitReason: '방장이 나를 방에서 내보냈어요' });
   });
@@ -148,7 +163,15 @@ async function wire() {
     request('room:join', { code: session.view.code, since: session.lastSeq, fromGuest }).then(
       (joined) => {
         if (state.session?.view.id !== joined.room.id) return;
-        set({ session: { ...state.session, view: joined.room, music: joined.music, game: joined.game } });
+        set({
+          session: {
+            ...state.session,
+            view: joined.room,
+            music: joined.music,
+            game: joined.game,
+            study: joined.study ?? [],
+          },
+        });
         appendMessages(joined.messages);
       },
       (err: unknown) => set({ session: null, exitReason: `방에 다시 들어가지 못했어요. ${errorMessage(err)}` }),
@@ -228,6 +251,11 @@ export function sendStroke(stroke: Stroke) {
     set({ session: { ...session, game: { ...session.game, strokes: [...session.game.strokes, stroke] } } });
   return request('game:stroke', stroke);
 }
+
+/* 공부방 */
+
+export const startStudy = (input: StudyStartInput) => request('study:start', input);
+export const restStudy = () => request('study:rest');
 
 /* 친구 */
 

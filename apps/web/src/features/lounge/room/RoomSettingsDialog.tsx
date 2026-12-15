@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { errorMessage } from '../../../shared/api/ApiError';
 import { Modal } from '../../../shared/ui/Modal';
+import type { RoomKind } from '@lounge/shared';
 import { MAX_MEMBERS, MIN_MEMBERS, ROOM_NAME_MAX, type RoomSettings } from '../model/room';
 
 type Initial = {
@@ -30,6 +31,7 @@ export function RoomSettingsDialog({ mode, initial, defaultName = '', currentMem
   const [password, setPassword] = useState('');
   const [locked, setLocked] = useState(initial?.locked ?? false);
   const [maxMembers, setMaxMembers] = useState(String(initial?.maxMembers ?? 8));
+  const [kind, setKind] = useState<RoomKind>('lounge');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -54,7 +56,14 @@ export function RoomSettingsDialog({ mode, initial, defaultName = '', currentMem
     setBusy(true);
     setError(null);
     try {
-      await onSubmit({ name: trimmed, isPublic, password: nextPassword, locked, maxMembers: max });
+      await onSubmit({
+        name: trimmed,
+        isPublic,
+        password: nextPassword,
+        locked,
+        maxMembers: max,
+        ...(mode === 'create' ? { kind } : {}),
+      });
     } catch (err) {
       setError(errorMessage(err));
       setBusy(false);
@@ -75,6 +84,24 @@ export function RoomSettingsDialog({ mode, initial, defaultName = '', currentMem
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
+
+        {mode === 'create' && (
+          <fieldset className="field-group">
+            <legend className="form-label">방 종류</legend>
+            <label className="choice">
+              <input type="radio" name="kind" checked={kind === 'lounge'} onChange={() => setKind('lounge')} />
+              <span>
+                휴식방 <span className="form-hint">음악 듣고 채팅하고 게임해요</span>
+              </span>
+            </label>
+            <label className="choice">
+              <input type="radio" name="kind" checked={kind === 'study'} onChange={() => setKind('study')} />
+              <span>
+                📖 공부방 <span className="form-hint">각자 타이머로 공부하고, 쉴 때만 채팅해요</span>
+              </span>
+            </label>
+          </fieldset>
+        )}
 
         <fieldset className="field-group">
           <legend className="form-label">공개 여부</legend>

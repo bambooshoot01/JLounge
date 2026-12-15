@@ -234,6 +234,7 @@ export function createRoomHandlers({ io, auth, store, music, counter, logger, tr
           passwordHash: settings.password ? await hashPassword(settings.password) : null,
           locked: settings.locked,
           maxMembers: settings.maxMembers,
+          kind: settings.kind,
           host: profileOf(socket),
           now: now(),
         });
@@ -244,6 +245,7 @@ export function createRoomHandlers({ io, auth, store, music, counter, logger, tr
           messages: [],
           music: await music.state(id),
           game: null,
+          study: [],
           ...(await extras(id, me().userId)),
         };
       }),
@@ -298,6 +300,7 @@ export function createRoomHandlers({ io, auth, store, music, counter, logger, tr
           messages,
           music: await music.state(roomId),
           game: null,
+          study: [],
           ...(await extras(roomId, me().userId)),
         };
       }),
@@ -375,6 +378,9 @@ export function createRoomHandlers({ io, auth, store, music, counter, logger, tr
     socket.on('room:bot', (ack) =>
       respond(socket, 'room:bot', ack, async () => {
         const roomId = await requireRoom(socket);
+        if ((await store.kind(roomId)) === 'study') {
+          throw fail('ROOM_STUDY', '공부방에서는 연습 상대를 부를 수 없어요');
+        }
         const status = await store.addBot(
           roomId,
           me().userId,

@@ -2,7 +2,7 @@
  * 라운지 방 관련 화면 쪽 타입과 규칙.
  * 참가자·방장·입장 조건은 서버가 정하고(@lounge/shared 의 모양으로 받는다), 여기에는 화면에서 쓰는 것만 둔다.
  */
-import type { RoomMember, RoomSummary, RoomView } from '@lounge/shared';
+import type { RoomKind, RoomMember, RoomSummary, RoomView } from '@lounge/shared';
 
 export { MAX_MEMBERS, MIN_MEMBERS, ROOM_NAME_MAX } from '@lounge/shared';
 
@@ -13,6 +13,8 @@ export type RoomSettings = {
   password: string | null | undefined;
   locked: boolean;
   maxMembers: number;
+  /** 방 만들 때만: 휴식방 / 공부방 (만든 뒤에는 바꿀 수 없다) */
+  kind?: RoomKind;
 };
 
 /** 로비 창문 하나 */

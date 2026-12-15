@@ -1,0 +1,257 @@
+/* 공부방: 열람실 책상 + 이 방 순위 + 내 타이머 (명세 11장, 디자인 가이드 토큰만) */
+.study {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-4);
+  border: var(--pixel) solid var(--color-line);
+  background: var(--color-surface);
+  box-shadow: var(--pixel-shadow);
+}
+
+.study-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.study-title {
+  font-family: var(--font-pixel);
+  font-size: 24px;
+}
+
+.study-sub {
+  color: var(--color-text-muted);
+  font-size: var(--text-14);
+}
+
+.study-body {
+  display: flex;
+  flex: 1;
+  gap: var(--space-4);
+  min-height: 0;
+}
+
+/* 책상들 */
+.desks {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  align-content: start;
+  gap: var(--space-3);
+  min-height: 0;
+  margin: 0;
+  padding: var(--space-1);
+  overflow-y: auto;
+  list-style: none;
+}
+
+.desk {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-2);
+  border: 2px solid var(--color-line);
+  background: var(--color-surface-2);
+  box-shadow: var(--pixel-shadow);
+  text-align: center;
+}
+
+.desk.is-on {
+  background: var(--color-surface);
+}
+
+.desk.is-me {
+  outline: 2px solid var(--color-light-ink);
+  outline-offset: 2px;
+}
+
+/* 픽셀 스탠드: 머리 칸 + 기둥 칸. 공부 중이면 머리에 불이 켜진다 */
+.desk-lamp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 36px;
+}
+
+.desk-lamp-head {
+  width: 28px;
+  height: 12px;
+  border: 2px solid var(--color-line);
+  background: var(--color-text-muted);
+}
+
+.desk.is-on .desk-lamp-head {
+  background: var(--color-light);
+  box-shadow:
+    0 8px 0 -2px var(--color-light),
+    0 14px 0 -4px color-mix(in srgb, var(--color-light) 45%, transparent);
+}
+
+.desk-lamp-pole {
+  width: 4px;
+  height: 18px;
+  background: var(--color-line);
+}
+
+.desk-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-family: var(--font-pixel);
+  font-size: var(--text-14);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.desk-time {
+  font-family: var(--font-pixel);
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+}
+
+.desk:not(.is-on) .desk-time {
+  color: var(--color-text-muted);
+}
+
+.desk-state {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--text-12);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.desk.is-on .desk-state {
+  color: var(--color-light-ink);
+  font-weight: 600;
+}
+
+/* 이 방 순위 */
+.study-rank {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 220px;
+  padding: var(--space-3);
+  border: 2px solid var(--color-line);
+  background: var(--color-surface-2);
+  overflow-y: auto;
+}
+
+.study-rank-title {
+  font-family: var(--font-pixel);
+  font-size: var(--text-16);
+}
+
+.study-rank-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.study-rank-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--text-14);
+}
+
+.study-rank-item.is-me {
+  background: var(--color-surface);
+  outline: 2px solid var(--color-light-ink);
+  outline-offset: -2px;
+}
+
+.study-rank-no {
+  font-family: var(--font-pixel);
+  white-space: nowrap;
+}
+
+.study-rank-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.study-rank-time {
+  font-family: var(--font-pixel);
+  font-variant-numeric: tabular-nums;
+}
+
+.study-rank-note {
+  margin-top: auto;
+  color: var(--color-text-muted);
+  font-size: var(--text-12);
+}
+
+/* 내 타이머 */
+.study-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+.study-controls .btn {
+  min-height: 48px;
+  padding: 0 var(--space-6);
+}
+
+.study-mine {
+  font-size: var(--text-16);
+}
+
+.study-mine strong {
+  font-family: var(--font-pixel);
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+}
+
+.study-start {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.study-start .input {
+  width: min(100%, 240px);
+}
+
+/* 좁은 화면: 순위는 책상 아래로 */
+@media (max-width: 960px) {
+  .study-body {
+    flex-direction: column;
+  }
+
+  .study-rank {
+    width: auto;
+    max-height: 180px;
+  }
+}
+
+.room.is-mobile .study {
+  padding: var(--space-3);
+}
+
+.room.is-mobile .desks {
+  grid-template-columns: repeat(2, 1fr);
+  overflow: visible;
+}
+
+.room.is-mobile .desk-time {
+  font-size: var(--text-20);
+}

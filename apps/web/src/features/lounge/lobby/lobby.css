@@ -527,6 +527,11 @@
   font-weight: 600;
 }
 
+.window-study {
+  font-size: var(--text-12);
+  font-weight: 600;
+}
+
 .window-game-dot {
   width: 8px;
   height: 8px;

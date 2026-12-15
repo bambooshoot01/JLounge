@@ -3,7 +3,7 @@
  * 정원 확인·방장 변경·강퇴처럼 여러 서버가 동시에 바꿀 수 있는 곳은 Lua 스크립트로 한 번에 처리한다.
  *
  * 키 (docs/lounge-spec.md 부록 A)
- *   room:{id}           Hash   code, name, hostId, isPublic, passwordHash, locked, maxMembers, createdAt
+ *   room:{id}           Hash   code, name, hostId, isPublic, passwordHash, locked, maxMembers, createdAt, kind
  *   room:{id}:members   ZSet   참가자 (점수 = 들어온 시각 ms, 낮을수록 오래 있던 사람)
  *   room:{id}:profiles  Hash   userId → {"nickname","isGuest"}
  *   room:{id}:bots      Set    연습 상대 userId
@@ -19,6 +19,7 @@ import { randomBytes } from 'node:crypto';
 import {
   gameName,
   type GameType,
+  type RoomKind,
   type RoomMember,
   type RoomSummary,
   type RoomView,
@@ -63,7 +64,7 @@ const profileJson = (p: Profile) => JSON.stringify({ nickname: p.nickname, isGue
 const CREATE = `
 if redis.call('SET', KEYS[1], ARGV[1], 'NX') == false then return 0 end
 redis.call('HSET', KEYS[2], 'code', ARGV[2], 'name', ARGV[3], 'hostId', ARGV[4], 'isPublic', ARGV[5],
-  'passwordHash', ARGV[6], 'locked', ARGV[7], 'maxMembers', ARGV[8], 'createdAt', ARGV[9])
+  'passwordHash', ARGV[6], 'locked', ARGV[7], 'maxMembers', ARGV[8], 'createdAt', ARGV[9], 'kind', ARGV[11])
 redis.call('ZADD', KEYS[3], ARGV[9], ARGV[4])
 redis.call('HSET', KEYS[4], ARGV[4], ARGV[10])
 if ARGV[5] == '1' then redis.call('SADD', KEYS[5], ARGV[1]) end
@@ -192,6 +193,9 @@ export type LeaveResult =
 
 type RoomHash = Record<string, string>;
 
+/** 예전에 만든 방(종류 칸이 없음)은 휴식방 */
+const kindOf = (hash: RoomHash): RoomKind => (hash.kind === 'study' ? 'study' : 'lounge');
+
 export function createRoomStore(client: Client, random: (n: number) => Buffer = randomBytes) {
   const run = async <T>(script: string, keyList: string[], args: (string | number)[]) =>
     (await client.eval(script, { keys: keyList, arguments: args.map(String) })) as T;
@@ -211,6 +215,7 @@ export function createRoomStore(client: Client, random: (n: number) => Buffer = 
       passwordHash: string | null;
       locked: boolean;
       maxMembers: number;
+      kind?: RoomKind;
       host: Profile;
       now: number;
     }): Promise<{ id: string; code: string }> {
@@ -231,6 +236,7 @@ export function createRoomStore(client: Client, random: (n: number) => Buffer = 
             input.maxMembers,
             input.now,
             profileJson(input.host),
+            input.kind ?? 'lounge',
           ],
         );
         if (ok === 1) return { id, code };
@@ -334,6 +340,10 @@ export function createRoomStore(client: Client, random: (n: number) => Buffer = 
       );
     },
 
+    async kind(id: string): Promise<RoomKind> {
+      return (await client.hGet(keys.room(id), 'kind')) === 'study' ? 'study' : 'lounge';
+    },
+
     async hasBot(id: string, botId: string): Promise<boolean> {
       return (await client.sIsMember(keys.bots(id), botId)) === 1;
     },
@@ -359,6 +369,7 @@ export function createRoomStore(client: Client, random: (n: number) => Buffer = 
         hasPassword: Boolean(hash.passwordHash),
         locked: hash.locked === '1',
         maxMembers: Number(hash.maxMembers),
+        kind: kindOf(hash),
         hostId: hash.hostId!,
         members,
       };
@@ -385,6 +396,7 @@ export function createRoomStore(client: Client, random: (n: number) => Buffer = 
             locked: hash.locked === '1',
             members,
             maxMembers: Number(hash.maxMembers),
+            kind: kindOf(hash),
             game: playing?.phase === 'playing' ? gameName(playing.type) : null,
             nowPlaying: now ? (JSON.parse(now) as { title: string }).title : null,
             createdAt: Number(hash.createdAt ?? 0),

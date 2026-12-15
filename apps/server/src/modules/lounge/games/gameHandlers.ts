@@ -281,6 +281,8 @@ export function createGameHandlers({
       rooms.respond(socket, 'game:select', ack, async () => {
         const roomId = await rooms.requireRoom(socket);
         await requireHost(socket, roomId);
+        if ((await roomStore.kind(roomId)) === 'study')
+          throw fail('GAME_STUDY_ROOM', '공부방에서는 게임을 할 수 없어요');
         const { type } = validate(gameSelectInput, input);
         const { ids } = await members(roomId);
         const { changed, stored } = await games.update(roomId, (current) => {

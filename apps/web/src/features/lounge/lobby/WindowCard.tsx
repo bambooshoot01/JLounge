@@ -46,6 +46,7 @@ export function WindowCard({ room, onOpen }: Props) {
             {stateLabel && <span className="window-state"> · {stateLabel}</span>}
             {room.hasPassword && <span className="window-state"> · 🔑</span>}
           </span>
+          {room.kind === 'study' && state !== 'game' && <span className="window-study">📖 공부방</span>}
           {state === 'game' && (
             <span className="window-game">
               <span className="window-game-dot" aria-hidden="true" />

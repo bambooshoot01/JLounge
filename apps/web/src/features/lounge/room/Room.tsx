@@ -19,6 +19,8 @@ import {
   clearStrokes,
   kickMember,
   musicCommand,
+  restStudy,
+  startStudy,
   quitGame,
   reportUnplayable,
   requestSong,
@@ -33,6 +35,7 @@ import {
   updateRoom,
   type RoomSession,
 } from '../net/loungeClient';
+import { StudyPanel } from '../study/StudyPanel';
 import { ChatPanel } from './ChatPanel';
 import { InviteDialog } from './InviteDialog';
 import { MemberList } from './MemberList';
@@ -120,9 +123,21 @@ export function Room({
   const playing = view?.phase === 'playing';
   const roundLive = playing && !view.revealing;
   const amPlayer = view?.players.includes(me.id) ?? false;
+  // 공부방: TV 자리에 책상들. 음악은 게임 중처럼 위쪽 미니 바로만 (명세 11장)
+  const isStudy = room.kind === 'study';
+  const myDesk = session.study.find((e) => e.userId === me.id);
+  /** 영상을 화면 밖으로 빼고 미니 바만 보여주는 때: 게임이 열려 있거나 공부방 */
+  const stageBusy = game !== null || isStudy;
 
   /** 방장 동작·그림은 서버가 확인한다. 거절되면 이유를 나에게만 보여준다 */
   const act = (task: Promise<unknown>) => task.catch((err: unknown) => tell(errorMessage(err)));
+  const study = useMemo(
+    () => ({
+      start: (subject: string) => startStudy({ subject }).catch((err: unknown) => tell(errorMessage(err))),
+      rest: () => restStudy().catch((err: unknown) => tell(errorMessage(err))),
+    }),
+    [tell],
+  );
 
   /** "/" 명령어: 서버가 권한을 확인하고, 결과 안내는 나에게만 */
   function runCommand(text: string) {
@@ -175,7 +190,7 @@ export function Room({
   const closeMenu = () => setMenuOpen(false);
   const actions = (
     <>
-      {isHost && !game && (
+      {isHost && !game && !isStudy && (
         <button
           type="button"
           className="btn btn-ghost"
@@ -185,7 +200,7 @@ export function Room({
           게임
         </button>
       )}
-      {isHost && !botJoined && (
+      {isHost && !botJoined && !isStudy && (
         <button type="button" className="btn btn-ghost" onClick={() => (closeMenu(), act(callBot()))}>
           연습 상대 부르기
         </button>
@@ -218,7 +233,7 @@ export function Room({
     </>
   );
 
-  const badges = [!room.isPublic && '비공개', room.hasPassword && '비밀번호'].filter(Boolean);
+  const badges = [isStudy && '📖 공부방', !room.isPublic && '비공개', room.hasPassword && '비밀번호'].filter(Boolean);
 
   const header = (
     <header className="room-header">
@@ -269,7 +284,19 @@ export function Room({
   );
 
   const gameActions = { onStart: () => void act(startGame()), onQuit: () => void act(quitGame()) };
-  const gamePanel = !game ? null : (
+  const studyPanel = !isStudy ? null : (
+    <StudyPanel
+      entries={session.study}
+      members={members}
+      meId={me.id}
+      onStart={study.start}
+      onRest={study.rest}
+      onNotice={tell}
+    />
+  );
+  const gamePanel = isStudy ? (
+    studyPanel
+  ) : !game ? null : (
     <CatchMindPanel
       game={game}
       meId={me.id}
@@ -302,7 +329,7 @@ export function Room({
       queue={music.queue}
       meId={me.id}
       isHost={isHost}
-      variant={game ? 'mini' : 'remote'}
+      variant={stageBusy ? 'mini' : 'remote'}
       compact={isMobile}
       player={player}
       blocked={blocked}
@@ -317,11 +344,11 @@ export function Room({
 
   // 라운지 TV는 하나만 두고 보이기만 바꾼다 (게임 중: 화면 밖에서 소리만). 다시 만들면 음악이 끊긴다
   const tv = (
-    <div className={`room-tv${game ? ' is-offscreen' : ''}`}>
+    <div className={`room-tv${stageBusy ? ' is-offscreen' : ''}`}>
       <div className="tv-set">
         <LoungeTV
           now={music.now}
-          hidden={game !== null}
+          hidden={stageBusy}
           muted={muted}
           volume={volume}
           onMutedChange={setMuted}
@@ -332,7 +359,7 @@ export function Room({
           onBlockedChange={setBlocked}
           onError={reportUnplayable}
         />
-        {!game && musicBar}
+        {!stageBusy && musicBar}
       </div>
     </div>
   );
@@ -349,6 +376,7 @@ export function Room({
       isHost={isHost}
       placeholder={chatPlaceholder}
       slowMode={roundLive && amPlayer}
+      quiet={isStudy && myDesk?.status === 'studying' ? '공부 중이에요. 쉬기를 누르면 채팅할 수 있어요' : undefined}
       onSend={send}
     />
   );
@@ -380,9 +408,9 @@ export function Room({
     <div className={`room${isMobile ? ' is-mobile' : ''}`}>
       {isMobile ? (
         <>
-          <div className={`room-main${game ? ' in-game' : ''}`}>
+          <div className={`room-main${stageBusy ? ' in-game' : ''}`}>
             {header}
-            {game && musicBar}
+            {stageBusy && musicBar}
             {tv}
             {gamePanel && <div className="room-game">{gamePanel}</div>}
           </div>
@@ -413,9 +441,9 @@ export function Room({
         </>
       ) : (
         <>
-          <div className={`room-main${game ? ' in-game' : ''}`}>
+          <div className={`room-main${stageBusy ? ' in-game' : ''}`}>
             {header}
-            {game && musicBar}
+            {stageBusy && musicBar}
             {tv}
             {gamePanel && <div className="room-game">{gamePanel}</div>}
           </div>

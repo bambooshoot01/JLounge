@@ -18,6 +18,7 @@ import type { Stroke } from './games/drawing.ts';
 import type { GamePrivate, GameView } from './games/index.ts';
 import type { WordTopic } from './games/words.ts';
 import type { MusicCommandInput, MusicState } from './music.ts';
+import type { StudyEntry, StudyStartInput } from './study.ts';
 
 export type AckResult<T> = { data: T } | { error: { code: string; message: string } };
 export type Ack<T> = (res: AckResult<T>) => void;
@@ -64,6 +65,10 @@ export type ClientToServerEvents = {
   'game:undo': (ack: Ack<null>) => void;
   'game:clear': (ack: Ack<null>) => void;
 
+  /** 공부방: 공부 시작 (공부 중에 다시 보내면 과목만 바뀐다) / 쉬기 */
+  'study:start': (input: StudyStartInput, ack: Ack<null>) => void;
+  'study:rest': (ack: Ack<null>) => void;
+
   /** 회원만: 접속 중 신호 (20초마다, 방에 들어가고 나올 때도) */
   'presence:heartbeat': () => void;
   /** 회원만: 친구를 지금 내 방에 초대 */
@@ -86,6 +91,9 @@ export type ServerToClientEvents = {
   /** 그림: 한 획 더 / 전체 다시 (새 라운드·되돌리기·지우기) */
   'game:stroke': (info: { roomId: string; stroke: Stroke }) => void;
   'game:strokes': (info: { roomId: string; strokes: Stroke[] }) => void;
+
+  /** 공부방 책상 상태 (바뀔 때마다 전체를 다시 보낸다) */
+  'study:state': (info: { roomId: string; entries: StudyEntry[] }) => void;
 
   /** 친구의 상태가 바뀌었다 (그 친구의 공개 범위로 걸러진 것) */
   'presence:update': (info: { userId: string; presence: FriendPresence }) => void;

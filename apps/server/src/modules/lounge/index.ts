@@ -1,5 +1,5 @@
 /*
- * 라운지 서버 로직의 입구. 방·채팅·음악·게임·친구 처리는 이 폴더 안에 둔다.
+ * 라운지 서버 로직의 입구. 방·채팅·음악·게임·공부방·친구 처리는 이 폴더 안에 둔다.
  * 상태는 서버 메모리가 아니라 Redis(·친구 관계는 PostgreSQL)에 둔다 (서버가 여러 대여도 동작하게).
  */
 import type { GameRandom } from '@lounge/shared';
@@ -20,6 +20,8 @@ import type { MusicSearchProvider } from './music/search.ts';
 import { createRoomHandlers } from './rooms/handlers.ts';
 import { startPresence } from './rooms/presence.ts';
 import { createRoomStore } from './rooms/roomStore.ts';
+import { createStudyHandlers } from './study/studyHandlers.ts';
+import { createStudyStore } from './study/studyStore.ts';
 
 type Deps = {
   auth: AuthProvider;
@@ -55,6 +57,7 @@ export function registerLoungeHandlers(
     logger,
     random: gameRandom,
   });
+  const study = createStudyHandlers({ io, study: createStudyStore(redis), rooms, roomStore: store });
   const friends = createFriendsSocket({ io, db, redis, activity, roomStore: store, rooms, logger });
 
   io.on('connection', (socket) => {
@@ -64,6 +67,7 @@ export function registerLoungeHandlers(
     rooms.register(socket);
     songs.register(socket);
     games.register(socket);
+    study.register(socket);
     friends.register(socket);
   });
 

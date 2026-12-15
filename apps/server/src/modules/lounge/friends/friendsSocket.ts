@@ -43,7 +43,14 @@ export function createFriendsSocket({ io, db, redis, activity, roomStore, rooms,
     return {
       roomCode: view?.code ?? null,
       roomName: view?.name ?? null,
-      activity: playing?.phase === 'playing' ? `${gameName(playing.type)} 중` : view ? '라운지에서 쉬는 중' : null,
+      activity:
+        playing?.phase === 'playing'
+          ? `${gameName(playing.type)} 중`
+          : view?.kind === 'study'
+            ? '공부방에서 공부 중'
+            : view
+              ? '라운지에서 쉬는 중'
+              : null,
     };
   }
 

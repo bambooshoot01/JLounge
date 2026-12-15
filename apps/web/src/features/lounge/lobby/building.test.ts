@@ -10,6 +10,7 @@ const room = (id: string, createdAt: number): RoomInfo => ({
   locked: false,
   members: 1,
   maxMembers: 8,
+  kind: 'lounge',
   game: null,
   nowPlaying: null,
   createdAt,

@@ -189,13 +189,28 @@
 - 게임 중 입장한 사용자를 관전 영역에 둔다. 게임 화면·점수판·플레이어 채팅 읽기 가능, 라운드 종료 시 정답 공개.
 - 관전자는 이모지 리액션, 음악 신청·본인 곡 취소만 가능 (채팅 입력 불가). 판이 끝나면 자동으로 참가자.
 
+## 11. 공부방 (2026-12-16 사용자 결정)
+
+방을 만들 때 종류를 고른다: **휴식방**(지금 라운지) / **공부방**. 종류는 만든 뒤 바꿀 수 없다. 공부 타이머 방이라는 장르만 가져오고, 다른 서비스의 이름·화면은 따라 하지 않는다.
+
+- **화면**: TV·게임 자리에 참가자마다 **책상** 하나. 공부 중이면 스탠드가 켜지고(이 방에서 공부한 시간이 1초씩 올라감, 과목 표시), 쉬는 중이면 꺼진다.
+- **타이머**: 각자 스톱워치. [공부 시작](과목은 선택, 20자까지, 로그인했으면 내 캠퍼스 플래너 시간표의 과목을 추천) / [쉬기]. 서버는 "언제부터 공부 중인지"와 "그 전까지 쌓인 시간"만 저장하고 화면이 계산한다 (음악 재생 위치와 같은 방식).
+- **방 안 랭킹**: **이 방에서 쌓은 공부 시간만으로**, 지금 방에 있는 사람끼리 순위를 매긴다 (같은 시간은 같은 등수). 방이 사라지면 기록도 사라진다. 방을 나갔다 다시 들어오면 그 방이 남아 있는 동안은 이어서 쌓인다. 다른 방·친구 전체 랭킹은 만들지 않는다.
+- **채팅**: **쉬는 중인 사람만** 보낼 수 있다 (서버도 확인). 공부 중이면 입력창에 "공부 중이에요. 쉬기를 누르면 채팅할 수 있어요". 방장 명령어(`/`)는 막지 않는다.
+- **딴짓 방지**: 다른 탭·창에 **5분 넘게** 가 있으면 자동으로 "쉬는 중"이 된다 (브라우저가 알림). 방을 나가거나 연결이 끊겨 정리되면 타이머가 멈춘다.
+- **음악**: 같이 듣기는 그대로. 공부방에서는 게임 중과 같이 영상을 화면 밖으로 빼고 위쪽 미니 바로만 보여준다 (7장 예외를 공부방까지 넓힘).
+- 공부방에서는 게임과 연습 상대를 쓸 수 없다 (서버가 거절).
+- 게스트도 들어와 공부·랭킹에 낄 수 있다. 공부 기록은 방 안(Redis)에만 있고 **DB에 저장하지 않는다** — 회원 공부 기록·통계는 만들지 않는다 (2026-12-16 사용자 결정: 공부 사이트가 아니므로).
+- 로비: 같은 복도에 섞어 두고 명판에 📖 표시. 친구 현황판 활동은 "공부방에서 공부 중".
+- [선택] 방 전체가 같이 도는 뽀모도로(방장 옵션)는 나중에.
+
 ---
 
 ## 부록 A. Redis 키 (방·채팅은 1단계에서 확정, `modules/lounge/rooms/roomStore.ts`)
 
 | 키 | 형태 | 내용 | 만료 |
 | --- | --- | --- | --- |
-| `room:{roomId}` | Hash | 이름, 방장, 공개 여부, 비밀번호 해시, 자물쇠, 최대 인원 | 방 삭제 시 |
+| `room:{roomId}` | Hash | 이름, 방장, 공개 여부, 비밀번호 해시, 자물쇠, 최대 인원, 종류(`lounge`/`study`) | 방 삭제 시 |
 | `room:{roomId}:members` | Sorted Set | 참가자 (점수 = 입장 시각) | 방 삭제 시 |
 | `room:{roomId}:profiles` | Hash | 참가자 닉네임·게스트 여부 | 방 삭제 시 |
 | `room:{roomId}:bots` | Set | 연습 상대 | 방 삭제 시 |
@@ -212,6 +227,7 @@
 | `room:{roomId}:game` | String(JSON) | 게임 상태(제시어 포함, 판 번호 `v`로 비교 후 저장), 연습 상대 기억 | 방 삭제·게임 끝내기 |
 | `room:{roomId}:strokes` | List | 지금 라운드 그림 (획 JSON) | 새 라운드·게임 끝 |
 | `rooms:game-due` | Sorted Set | 방 id → 다음에 확인할 시각 (모든 서버가 0.5초마다, 꺼낸 서버만 처리) | 게임 끝 |
+| `room:{roomId}:study` | Hash | 공부방: userId → `{상태, 시작 시각, 쌓인 시간, 과목}` (`modules/lounge/study/studyStore.ts`) | 방 삭제 시 |
 | `room:{roomId}:slow:{userId}` | String | 게임 중 채팅 3초 제한 | 3초 |
 | `pwfail:{roomId}:{userKey}` | String | 비밀번호 실패 횟수 | 10분 |
 | `presence:{userId}` | String(JSON) | 접속 중인 방(id·코드·이름), 활동 (`modules/lounge/friends/activity.ts`) | 60초 (신호마다 연장) |
@@ -240,4 +256,5 @@
 | 음악 | `music:request`(영상 id만), `music:cancel`, `music:command`(방장 명령어), `music:seek`, `music:failed` | `music:state` (지금 곡 + 대기큐 전체) |
 | 게임 | `game:select`, `game:topic`(제시어 주제), `game:start`(한 판 더도), `game:quit`(`/endgame`), `game:stroke`, `game:undo`, `game:clear` (정답은 `chat:send`) | `game:state`(모두, 숨김 정보 뺌), `game:private`(받을 사람의 `user:{id}` 채널로만), `game:stroke`, `game:strokes` |
 | 친구·상태 | `presence:heartbeat`, `friend:invite` (요청·수락·차단은 HTTP `/api/lounge/friends`) | `presence:update`, `friend:request`, `friend:changed`, `friend:invited`, `dm:message` (모두 받는 사람의 `user:{id}` 채널로. `dm:message`는 보낸 사람의 다른 탭에도). 1:1 대화 보내기·불러오기·읽음은 HTTP `/api/lounge/friends/{userId}/messages`, `/read` |
+| 공부방 | `study:start`(과목), `study:rest` | `study:state` (방 전체 책상 상태) |
 | 공통 | `time:sync` | `time:sync` |

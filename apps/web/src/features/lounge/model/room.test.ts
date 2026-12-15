@@ -9,6 +9,7 @@ const room = (over: Partial<RoomInfo> = {}): RoomInfo => ({
   locked: false,
   members: 2,
   maxMembers: 6,
+  kind: 'lounge',
   game: null,
   nowPlaying: null,
   createdAt: 0,
@@ -51,6 +52,7 @@ describe('참가자 목록', () => {
       hasPassword: false,
       locked: false,
       maxMembers: 6,
+      kind: 'lounge',
       hostId: 'b',
       members: [
         { userId: 'a', nickname: '가', isGuest: true, isBot: false },

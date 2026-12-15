@@ -3,6 +3,7 @@ export * from './events.ts';
 export * from './friends.ts';
 export * from './lounge.ts';
 export * from './music.ts';
+export * from './study.ts';
 export * from './games/index.ts';
 export * from './games/common.ts';
 export * from './games/drawing.ts';

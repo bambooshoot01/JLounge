@@ -5,6 +5,7 @@ import { z } from 'zod';
 import type { Stroke } from './games/drawing.ts';
 import type { GamePrivate, GameView } from './games/index.ts';
 import type { MusicState } from './music.ts';
+import { ROOM_KINDS, type RoomKind, type StudyEntry } from './study.ts';
 
 export const ROOM_NAME_MAX = 20;
 export const ROOM_PASSWORD_MAX = 30;
@@ -43,10 +44,12 @@ export const roomCreateInput = z.object({
   password: roomPassword.nullable(),
   locked: z.boolean(),
   maxMembers,
+  /** 휴식방 / 공부방 (만든 뒤에는 바꿀 수 없다). 없으면 휴식방 */
+  kind: z.enum(ROOM_KINDS).optional(),
 });
 export type RoomCreateInput = z.infer<typeof roomCreateInput>;
 
-export const roomUpdateInput = roomCreateInput.extend({
+export const roomUpdateInput = roomCreateInput.omit({ kind: true }).extend({
   /** 없으면 그대로, null 이면 비밀번호 없애기, 문자열이면 새 비밀번호 */
   password: roomPassword.nullable().optional(),
 });
@@ -98,6 +101,7 @@ export type RoomView = {
   hasPassword: boolean;
   locked: boolean;
   maxMembers: number;
+  kind: RoomKind;
   hostId: string;
   members: RoomMember[];
 };
@@ -111,6 +115,7 @@ export type RoomSummary = {
   locked: boolean;
   members: number;
   maxMembers: number;
+  kind: RoomKind;
   /** 진행 중인 게임 (3단계에서 채운다) */
   game: string | null;
   /** 재생 중인 곡 제목 (2단계에서 채운다) */
@@ -132,6 +137,8 @@ export type RoomJoined = {
   music: MusicState;
   /** 열려 있는 게임 (없으면 null) */
   game: GameSnapshot | null;
+  /** 공부방 책상들 (휴식방이면 빈 목록) */
+  study: StudyEntry[];
 };
 
 /** 게임 화면을 그리는 데 필요한 것 전부: 모두에게 보이는 상태, 나에게만 보이는 것, 지금 라운드 그림 */
