@@ -54,6 +54,7 @@ export function CatchMindPanel({
       <section className="game" aria-label="캐치마인드">
         <GameLobby
           view={view}
+          meId={meId}
           isHost={isHost}
           nicknameOf={nicknameOf}
           description="한 사람이 그리고, 나머지가 채팅으로 맞혀요"

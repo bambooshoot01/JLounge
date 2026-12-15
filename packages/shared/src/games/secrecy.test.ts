@@ -6,6 +6,7 @@ import {
   isKnownGame,
   isRoundLive,
   privateView,
+  shownState,
   startAnyGame,
   tickAnyGame,
   withPlayers,
@@ -62,5 +63,25 @@ describe('참가자', () => {
     expect(withPlayers(waiting, ['a', 'b']).players).toEqual(['a', 'b']);
     const playing = startAnyGame(createGame('catchmind', ['a', 'b']), 0, random).state;
     expect(withPlayers(playing, ['a', 'b', 'c']).players).toEqual(['a', 'b']);
+  });
+
+  it('결과 화면에서는 방 사람이 바뀌어도 끝난 판의 점수·순위가 그대로 남는다', () => {
+    let state = startAnyGame(createGame('catchmind', ['a', 'b']), 0, random).state;
+    // 매 라운드 b가 바로 맞히고, 다음 라운드로 넘긴다
+    for (let t = 1; state.phase === 'playing'; t += CATCHMIND_RULES.revealMs + 1) {
+      const guesser = state.turn?.drawerId === 'a' ? 'b' : 'a';
+      state = guessAnyGame(state, guesser, '고양이', t).state;
+      state = tickAnyGame(state, t + CATCHMIND_RULES.revealMs, random).state;
+    }
+    expect(state.phase).toBe('result');
+    const before = gameView(state, 0).ranking;
+    expect(before?.every((r) => r.score > 0)).toBe(true);
+
+    // 결과를 보는 동안 c가 들어오고 a가 나가도 순위는 끝난 판 그대로
+    const shown = gameView(shownState(state, ['b', 'c']), 0);
+    expect(shown.ranking).toEqual(before);
+    expect(shown.players).toEqual(['a', 'b']);
+    // 대기 화면으로 돌아가면 지금 방 사람으로
+    expect(shownState(createGame('catchmind', ['a']), ['a', 'c']).players).toEqual(['a', 'c']);
   });
 });

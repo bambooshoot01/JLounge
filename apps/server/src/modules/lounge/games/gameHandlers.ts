@@ -29,6 +29,7 @@ import {
   startAnyGame,
   strokeInput,
   tickAnyGame,
+  shownState,
   withPlayers,
   WORDS,
   type GameEvent,
@@ -104,9 +105,9 @@ export function createGameHandlers({
     if (hostId !== socket.data.user.userId) throw fail('GAME_NOT_HOST', '방장만 할 수 있어요');
   }
 
-  /** 대기 중에는 지금 방에 있는 사람을 참가자로 보여준다 */
+  /** 대기 중에는 지금 방에 있는 사람을 참가자로, 결과 화면은 끝난 판 점수 그대로 보여준다 */
   async function shown(roomId: string, state: GameState): Promise<GameState> {
-    return state.phase === 'playing' ? state : withPlayers(state, (await members(roomId)).ids);
+    return state.phase === 'waiting' ? shownState(state, (await members(roomId)).ids) : state;
   }
 
   async function publish(roomId: string, stored: StoredGame | null) {

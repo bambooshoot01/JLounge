@@ -1,8 +1,9 @@
-import type { GameView } from '@lounge/shared';
+import type { GameView, RankEntry } from '@lounge/shared';
 import type { ReactNode } from 'react';
 
 type Props = {
   view: GameView;
+  meId: string;
   isHost: boolean;
   nicknameOf: (userId: string) => string;
   /** 게임마다 다른 규칙 설명 */
@@ -13,35 +14,10 @@ type Props = {
 };
 
 /** 모든 게임 공통: 대기 화면(규칙·참가자·시작)과 결과 화면(순위·한 판 더) */
-export function GameLobby({ view, isHost, nicknameOf, rules, description, onStart, onQuit }: Props) {
+export function GameLobby({ view, meId, isHost, nicknameOf, rules, description, onStart, onQuit }: Props) {
   if (view.phase === 'result') {
     return (
-      <div className="game-lobby">
-        <div className="game-lobby-head">
-          <h2 className="game-lobby-title">결과</h2>
-        </div>
-        <ol className="ranking">
-          {(view.ranking ?? []).map((r) => (
-            <li key={r.userId} className={`ranking-item${r.rank === 1 ? ' is-first' : ''}`}>
-              <span className="ranking-rank">{r.rank}등</span>
-              <span className="ranking-name">{nicknameOf(r.userId)}</span>
-              <span className="ranking-score">{r.score}점</span>
-            </li>
-          ))}
-        </ol>
-        {isHost ? (
-          <div className="game-actions">
-            <button type="button" className="btn btn-primary" onClick={onStart}>
-              한 판 더
-            </button>
-            <button type="button" className="btn btn-ghost" onClick={onQuit}>
-              게임 끝내기
-            </button>
-          </div>
-        ) : (
-          <p className="game-lobby-sub">방장이 다음 판을 정하고 있어요</p>
-        )}
-      </div>
+      <ResultCard view={view} meId={meId} isHost={isHost} nicknameOf={nicknameOf} onStart={onStart} onQuit={onQuit} />
     );
   }
 
@@ -74,6 +50,103 @@ export function GameLobby({ view, isHost, nicknameOf, rules, description, onStar
       ) : (
         <p className="game-lobby-sub">방장이 시작하기를 기다리고 있어요</p>
       )}
+    </div>
+  );
+}
+
+/** 시상대 칸 순서: 2등 · 1등 · 3등 (가운데가 가장 높다) */
+const PODIUM_ORDER = [1, 0, 2];
+
+/** 판이 끝났을 때 게임 창 한가운데에 띄우는 최종 결과: 위 3명은 시상대, 나머지는 순위표 */
+function ResultCard({
+  view,
+  meId,
+  isHost,
+  nicknameOf,
+  onStart,
+  onQuit,
+}: Pick<Props, 'view' | 'meId' | 'isHost' | 'nicknameOf' | 'onStart' | 'onQuit'>) {
+  const ranking = view.ranking ?? [];
+  const winners = ranking.filter((r) => r.rank === 1);
+  const mine = ranking.find((r) => r.userId === meId);
+  const podium = PODIUM_ORDER.map((i) => ranking[i]).filter((r): r is RankEntry => r !== undefined);
+  const rest = ranking.slice(3);
+  const name = (r: RankEntry) => (r.userId === meId ? `${nicknameOf(r.userId)} (나)` : nicknameOf(r.userId));
+
+  const headline =
+    winners.length === 0
+      ? '게임이 끝났어요'
+      : winners.length > 1
+        ? `공동 1등! ${winners.map((w) => `${nicknameOf(w.userId)}님`).join(', ')}`
+        : `1등은 ${nicknameOf(winners[0]!.userId)}님!`;
+
+  return (
+    <div className="game-result">
+      <section className="result-card" aria-labelledby="result-title">
+        <header className="result-head">
+          <h2 id="result-title" className="result-title">
+            최종 결과
+          </h2>
+          <p className="result-headline" aria-live="polite">
+            {headline}
+          </p>
+        </header>
+
+        <ol className="podium" aria-label="1등부터 3등">
+          {podium.map((r) => (
+            <li
+              key={r.userId}
+              className={`podium-spot is-rank-${Math.min(r.rank, 3)}${r.userId === meId ? ' is-me' : ''}`}
+            >
+              <span className="podium-name">
+                {r.rank === 1 && (
+                  <span className="podium-crown" aria-hidden="true">
+                    👑
+                  </span>
+                )}
+                {name(r)}
+              </span>
+              <span className="podium-score">{r.score}점</span>
+              <span className="podium-block">{r.rank}등</span>
+            </li>
+          ))}
+        </ol>
+
+        {rest.length > 0 && (
+          <ol className="ranking" aria-label="4등부터">
+            {rest.map((r) => (
+              <li key={r.userId} className={`ranking-item${r.userId === meId ? ' is-me' : ''}`}>
+                <span className="ranking-rank">{r.rank}등</span>
+                <span className="ranking-name">{name(r)}</span>
+                <span className="ranking-score">{r.score}점</span>
+              </li>
+            ))}
+          </ol>
+        )}
+
+        <p className="result-mine">
+          {mine ? (
+            <>
+              내 순위 <strong>{mine.rank}등</strong> · {mine.score}점
+            </>
+          ) : (
+            '이번 판은 구경했어요. 다음 판부터 같이 해요'
+          )}
+        </p>
+
+        {isHost ? (
+          <div className="game-actions">
+            <button type="button" className="btn btn-primary" onClick={onStart}>
+              한 판 더
+            </button>
+            <button type="button" className="btn btn-ghost" onClick={onQuit}>
+              게임 끝내기
+            </button>
+          </div>
+        ) : (
+          <p className="result-wait">방장이 다음 판을 정하고 있어요</p>
+        )}
+      </section>
     </div>
   );
 }

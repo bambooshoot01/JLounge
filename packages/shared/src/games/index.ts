@@ -72,6 +72,14 @@ export function withPlayers(state: GameState, players: string[]): GameState {
   return setCatchMindPlayers(state, players);
 }
 
+/**
+ * 모두에게 보여줄 상태. 대기 화면에서만 지금 방에 있는 사람으로 참가자를 채운다.
+ * 결과 화면은 끝난 판의 참가자·점수를 그대로 둔다 (참가자를 바꾸면 점수가 0으로 지워져 순위가 망가졌다).
+ */
+export function shownState(state: GameState, present: string[]): GameState {
+  return state.phase === 'waiting' ? withPlayers(state, present) : state;
+}
+
 export function startAnyGame(state: GameState, now: number, random: GameRandom, present?: string[]) {
   return startCatchMind(state, now, random.pickWord, present);
 }
